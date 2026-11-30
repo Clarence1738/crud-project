@@ -3,12 +3,12 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { DxDataGridComponent, DxiDataGridColumnComponent } from 'devextreme-angular/ui/data-grid';
 import { DxTemplateDirective } from 'devextreme-angular/core';
-import { errorMessage } from './api.service';
-import { AuthService } from './auth.service';
-import { Farm, farmCan, FarmService } from './farm.service';
-import { Skeleton } from './skeleton';
-import { ProductionChart } from './production-chart';
-import { ProductionSheet } from './production-sheet';
+import { errorMessage } from '../core/api.service';
+import { AuthService } from '../core/auth.service';
+import { Farm, farmCan, FarmService } from '../core/farm.service';
+import { Skeleton } from '../shared/skeleton';
+import { ProductionChart } from '../production/production-chart';
+import { ProductionSheet } from '../production/production-sheet';
 
 type Lookup = 'crops' | 'livestock' | 'members' | 'items' | 'equipment' | 'locations' | 'suppliers';
 const NO_LOOKUPS = (): Record<Lookup, Option[]> => ({ crops: [], livestock: [], members: [], items: [], equipment: [], locations: [], suppliers: [] });
@@ -38,7 +38,7 @@ const CONFIG: Record<string,ModuleConfig> = {
   audit:{ownerOnly:true,ownerNote:'The audit history is limited to the farm owner.',title:'Audit history',description:'See who created, changed, archived or shared farm records, and when.',singular:'event',create:'none',columns:[{key:'occurred_at',label:'Date and time'},{key:'actor_name',label:'User'},{key:'action',label:'Action'},{key:'record_type',label:'Record'},{key:'summary',label:'Change'}],fields:[]},
 };
 
-@Component({selector:'app-farm-module',imports:[FormsModule,DxTemplateDirective,DxDataGridComponent,DxiDataGridColumnComponent,Skeleton,ProductionSheet,ProductionChart],templateUrl:'./farm-module.html',styleUrls:['./farm-module.css','./farm-fluid.css','./farm-collab.css','./farm-preview.css','./farm-theme.css']})
+@Component({selector:'app-farm-module',imports:[FormsModule,DxTemplateDirective,DxDataGridComponent,DxiDataGridColumnComponent,Skeleton,ProductionSheet,ProductionChart],templateUrl:'./farm-module.html',styleUrls:['../shared/styles/farm-module.css','../shared/styles/farm-fluid.css','../shared/styles/farm-collab.css','../shared/styles/farm-preview.css','../shared/styles/farm-theme.css']})
 export class FarmModule implements OnInit {
   private readonly service=inject(FarmService); private readonly route=inject(ActivatedRoute); private readonly auth=inject(AuthService);
   readonly module=signal('fields'); readonly farms=signal<Farm[]>([]); readonly farm=signal<Farm|null>(null);

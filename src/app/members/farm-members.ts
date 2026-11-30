@@ -1,16 +1,16 @@
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { errorMessage } from './api.service';
-import { AuthService } from './auth.service';
-import { Skeleton } from './skeleton';
-import { Farm, farmCan, FarmInvitation, FarmMember, FarmRole, FarmService } from './farm.service';
+import { errorMessage } from '../core/api.service';
+import { AuthService } from '../core/auth.service';
+import { Skeleton } from '../shared/skeleton';
+import { Farm, farmCan, FarmInvitation, FarmMember, FarmRole, FarmService } from '../core/farm.service';
 
 /** Farm members, roles, and invitation codes for the active farm. */
 @Component({
   selector: 'app-farm-members',
   imports: [Skeleton, FormsModule],
   templateUrl: './farm-members.html',
-  styleUrls: ['./farm-collab.css', './farm-theme.css'],
+  styleUrls: ['../shared/styles/farm-collab.css', '../shared/styles/farm-theme.css'],
 })
 export class FarmMembers {
   private readonly service = inject(FarmService);

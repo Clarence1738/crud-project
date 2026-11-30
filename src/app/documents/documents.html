@@ -1,16 +1,12 @@
-@if (!transportId()) {
-  <header class="module-head">
-    <div>
-      <h1>Documents</h1>
-      <p>Upload and keep private files such as receipts, certificates and contracts. Only you can see them.</p>
-    </div>
-  </header>
-}
+<header class="module-head">
+  <div>
+    <h1>Documents</h1>
+    <p>Upload and keep private files such as receipts, certificates and contracts. Only you can see them.</p>
+  </div>
+</header>
 <section class="documents" aria-labelledby="documents-title">
   <header class="documents-header">
-    <h2 id="documents-title">
-      {{ transportId() ? 'Shipment documents' : 'My private documents' }}
-    </h2>
+    <h2 id="documents-title">My private documents</h2>
     <button class="secondary" type="button" (click)="load()" [disabled]="busy()"><span class="dx-icon dx-icon-refresh"></span> Refresh documents</button>
   </header>
   <form class="document-form" #form="ngForm" (ngSubmit)="save(fileInput)">

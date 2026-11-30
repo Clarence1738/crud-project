@@ -344,12 +344,12 @@ export const COVERAGE: CoverageRow[] = [
   selector: 'app-farm-coverage',
   imports: [DxDataGridComponent, DxiDataGridColumnComponent, DxTemplateDirective],
   styleUrls: [
-    './farm-module.css',
-    './farm-fluid.css',
-    './farm-collab.css',
-    './farm-land.css',
-    './farm-preview.css',
-    './farm-theme.css',
+    '../shared/styles/farm-module.css',
+    '../shared/styles/farm-fluid.css',
+    '../shared/styles/farm-collab.css',
+    '../workspace/farm-land.css',
+    '../shared/styles/farm-preview.css',
+    '../shared/styles/farm-theme.css',
   ],
   template: ` <section class="module-page">
     <header class="module-head">

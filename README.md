@@ -7,9 +7,9 @@ livestock, animal health, inventory, tasks, equipment, and KES finance. All farm
 records are scoped to the farms the signed-in user is a member of.
 
 The project began as a shipment and private-document system. The shipment
-module is retained in the source tree and API but is not currently linked from
-the Angular routes or sidebar (see [Retained shipment module](#retained-shipment-module)).
-Private documents remain available from the **Documents** screen.
+(transport) module was removed on 30 November 2026 (see
+[Removed shipment module](#removed-shipment-module)). Private documents remain
+available from the **Documents** screen.
 
 Requirements, functional specification, design, and decisions are in
 [`docs/farm-management-system`](docs/farm-management-system), with PDF editions in
@@ -91,9 +91,10 @@ requests to Laravel at `http://127.0.0.1:8000`. The backend script loads XAMPP's
 `pdo_pgsql` extension for the PHP process. The execution policy flag applies
 only to the PowerShell process launched for each script.
 
-The old demo password and browser-storage login are removed. Existing localStorage
-transport data is not imported or deleted: ownership of that old shared data
-cannot be established safely. New records are stored by the backend.
+The old demo password and browser-storage login are removed. Data an earlier
+version kept in the browser's localStorage is not imported or deleted: ownership
+of that old shared data cannot be established safely. New records are stored by
+the backend.
 
 ## Checks
 
@@ -216,97 +217,63 @@ Linked records must belong to the same farm: an activity needs an open crop
 season (not archived, completed, or cancelled), a health event needs an active,
 unarchived animal, and a task assignee must be a farm member.
 
-Farm code lives in `src/app/farm-*.ts`, `src/app/farm.service.ts`,
-`backend/app/Farms`, `backend/app/Http/Controllers/Farm*Controller.php`, and the
-`2026_11_23_*` and `2026_11_25_*` migrations. Tests are in
-`backend/tests/Feature/FarmManagementTest.php`,
-`backend/tests/Feature/FarmCollaborationTest.php`, and
-`src/app/farm.service.spec.ts`.
+The Angular code in `src/app` is grouped by feature:
 
-## Retained shipment module
+| Folder | Contents |
+| --- | --- |
+| `src/app` (root) | App shell: `app.ts`, layout, login styles, routes and config |
+| `core/` | API, auth, farm and record-revision services |
+| `shared/` | Shared components (`skeleton.ts`); `shared/styles/` holds the stylesheets used across pages |
+| `workspace/` | Dashboard, farms, crop seasons and livestock (`farm-workspace`), and reminders |
+| `records/` | The generic record screens (fields, tasks, finance, health, harvests and others) |
+| `production/` | Daily production sheet and the production chart |
+| `reports/` | Reports R1 to R7 |
+| `members/` | Farm members and invitations |
+| `admin/` | System admin, farm settings and functional coverage |
+| `documents/` | Documents |
 
-The shipment features below remain implemented in Angular components
-(`transports`, `shipment-editor`, `shipment-details`, `arrival-calendar`,
-`delivery-analytics`, `dashboard`) and in the Laravel API, but no current route
-or sidebar item opens them. They are kept intentionally and should not be
-removed without a product decision.
+On the backend, farm code lives in `backend/app/Farms`,
+`backend/app/Http/Controllers/Farm*Controller.php` and
+`ProductionController.php`, and the `2026_11_*` migrations. Tests are in
+`backend/tests/Feature/` (`FarmManagementTest`, `FarmCollaborationTest`,
+`FarmRecordModulesTest`, `ProductionSheetTest`) and in the `*.spec.ts` files
+next to the Angular code they test.
 
-### Shipment register
+## Removed shipment module
 
-The **Shipments** screen manages incoming deliveries and outgoing shipments.
-Use **Due today**, **Overdue**, or **Missing ETA** to filter open shipments using the
-Nairobi business date. Search runs across the signed-in account before pagination.
-The status chart summarizes the current page.
-
-The DevExtreme register supports row highlighting, column resizing, column
-reordering, a column chooser, header filters, filter rows, and grouping by
-dragging a column into the group panel. Server-side search and pagination remain
-the source of truth for the complete account register.
-
-New and edited shipments record:
-
-- Sending and receiving companies
-- Origin and destination
-- Vehicle registration
-- Optional driver name and phone number
-- Departure and expected-arrival dates
-- Status: Scheduled, In transit, or Delivered
-- Optional shipment reference, goods description, and quantity
-- Private internal operational notes
-
-If a reference is not supplied, Laravel generates one in the form
-SHP-YYMMDD-XXXXX. The **Arrival calendar** shows expected arrivals and opens the
-selected shipment. **Delivery analytics** reports on-time delivery, promised ETA
-coverage, and transit-time measures. **Export CSV** downloads the active account's
-shipment register.
-
-GET/POST /api/transports and GET/PUT/DELETE /api/transports/{id} manage the
-signed-in user's shipment records. PATCH /api/transports/{id}/status updates a
-status without replacing the rest of the record. GET /api/transports/export
-downloads CSV data.
-
-Deleting from the interface is implemented as an archive operation. Archived
-shipments are removed from active lists, calendars, analytics, and exports, but
-their shipment data and linked documents remain stored.
-
-### Shipment details
-
-Select **View details** in the shipment grid to open `/shipments/{id}` and see its schedule,
-companies, driver contact, goods, internal notes, status history, and documents.
-A visual progress stepper shows Scheduled, In transit, and Delivered stages.
-The actual delivery timestamp and transit-day calculation appear after delivery.
-Use **Print summary** for a print-friendly shipment record. Use the browser Back
-button or **Back to shipments** to return to the register. Attachments can be
-uploaded from the details view.
+The shipment (transport) module was removed on 30 November 2026: the Angular
+screens (register, shipment details and editor, arrival calendar, delivery
+analytics and the shipment dashboard), the `/api/transports` endpoints, the
+`Transport` model, policy and services, the `shipments:benchmark` command and
+their tests. Migration `2026_11_30_000001_remove_shipment_module` drops the
+`transports` and `transport_status_events` tables and the documents'
+`transport_id` link. The old migrations are kept so the schema history stays
+intact; the migration cannot be rolled back. The code is in git history before
+that date, and the local data was exported to
+`backend/storage/app/private/backups/` before the tables were dropped.
 
 ### Documents
 
-The **Documents** screen manages account-private files, while the shipment detail
-screen manages files linked to a specific shipment. Users can upload, rename,
+The **Documents** screen manages account-private files. Users can upload, rename,
 replace, download, paginate, and delete their own documents. Delete confirmation
 uses a DevExtreme popup.
 
 ## Code organization and scaling
 
-- Angular loads the register, shipment details, and private documents through routes.
-  The dashboard, shipment editor, arrival calendar, delivery analytics, documents,
-  and shipment details are separate lazy-loaded or deferred components.
-- Laravel's shipment module contains `TransportQueries` for account-scoped reads and
-  `TransportStatusService` for shipment writes and history in a single transaction.
-  The document module owns private file writes. HTTP controllers handle authorization,
-  validation, and response formatting.
+- Angular lazy-loads each screen through its route; see the folder table above.
+- The document module owns private file writes. HTTP controllers handle
+  authorization, validation, and response formatting.
 - GitHub Actions builds and tests Angular and runs the Laravel suites with SQLite and
   a disposable PostgreSQL service.
 
-Run the PostgreSQL suite, benchmark, and restore check from the project root:
+Run the PostgreSQL suite and restore check from the project root:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-postgres.ps1 -BenchmarkRows 5000 -VerifyRestore
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-postgres.ps1 -VerifyRestore
 ```
 
-This uses an isolated local PostgreSQL cluster. The benchmark measures register,
-reference search, and calendar queries and prints query plans. The restore check
-recreates document metadata and verifies the matching private file by checksum.
+This uses an isolated local PostgreSQL cluster. The restore check recreates
+document metadata and verifies the matching private file by checksum.
 For a real backup, take the database dump and the private-storage copy from the same
 consistent point and restore them to an isolated environment before relying on them.
 

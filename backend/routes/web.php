@@ -8,7 +8,6 @@ use App\Http\Controllers\FarmMemberController;
 use App\Http\Controllers\FarmOperationsController;
 use App\Http\Controllers\FarmSettingsController;
 use App\Http\Controllers\ProductionController;
-use App\Http\Controllers\TransportController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -25,7 +24,6 @@ Route::prefix('api')->middleware('private.responses')->group(function (): void {
                 ->pluck('revision', 'resource');
 
             return response()->json([
-                'transports' => (string) ($revisions['transports'] ?? 0),
                 'documents' => (string) ($revisions['documents'] ?? 0),
                 'date' => now('Africa/Nairobi')->toDateString(),
             ]);
@@ -62,15 +60,6 @@ Route::prefix('api')->middleware('private.responses')->group(function (): void {
         Route::post('farms/{farm}/operations/{module}', [FarmOperationsController::class, 'store']);
         Route::put('farms/{farm}/operations/{module}/{record}', [FarmOperationsController::class, 'update'])->whereUuid('record');
         Route::delete('farms/{farm}/operations/{module}/{record}', [FarmOperationsController::class, 'destroy'])->whereUuid('record');
-        Route::get('transports', [TransportController::class, 'index_transports'])->name('transports.index');
-        Route::get('transports/calendar', [TransportController::class, 'calendar']);
-        Route::get('transports/analytics', [TransportController::class, 'analytics']);
-        Route::get('transports/export', [TransportController::class, 'export']);
-        Route::patch('transports/{transport}/status', [TransportController::class, 'update_transport_status']);
-        Route::post('transports', [TransportController::class, 'store_transport'])->name('transports.store');
-        Route::get('transports/{transport}', [TransportController::class, 'show_transport'])->name('transports.show');
-        Route::match(['put', 'patch'], 'transports/{transport}', [TransportController::class, 'update_transport'])->name('transports.update');
-        Route::delete('transports/{transport}', [TransportController::class, 'destroy_transport'])->name('transports.destroy');
         Route::get('documents/{document}/download', [DocumentController::class, 'download_document']);
         Route::get('documents', [DocumentController::class, 'index_documents'])->name('documents.index');
         Route::post('documents', [DocumentController::class, 'store_document'])->name('documents.store');

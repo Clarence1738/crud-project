@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Documents\DocumentFiles;
 use App\Http\Requests\DocumentRequest;
 use App\Models\Document;
-use App\Models\Transport;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -17,24 +16,14 @@ class DocumentController extends Controller
 
     public function index_documents(Request $request): JsonResponse
     {
-        $filters = $request->validate(['transport_id' => ['nullable', 'uuid']]);
-        $transportId = $filters['transport_id'] ?? null;
-        if ($transportId !== null) {
-            Gate::authorize('view', Transport::findOrFail($transportId));
-        }
-
         return response()->json(Document::where('user_id', $request->user()->id)
-            ->where('transport_id', $transportId)->latest()->paginate(50)->withQueryString());
+            ->latest()->paginate(50)->withQueryString());
     }
 
     public function store_document(DocumentRequest $request): JsonResponse
     {
         $document = new Document($request->safe()->only('title'));
         $document->user_id = $request->user()->id;
-        if ($transportId = $request->validated('transport_id')) {
-            Gate::authorize('view', Transport::findOrFail($transportId));
-            $document->transport_id = $transportId;
-        }
         $this->files->save($document, $request->file('file'));
 
         return response()->json(['data' => $document], 201);

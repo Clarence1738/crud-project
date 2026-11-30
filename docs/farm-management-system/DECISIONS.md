@@ -37,12 +37,13 @@ Recorded on 25 November 2026. D-16 to D-20 were added with the version 1.0 speci
 | D-12 | Deletion | Crop seasons and livestock records are archived, not deleted. Archived records are read only and excluded from totals until restored. | Retains history required by URS-C07 and URS-L07. |
 | D-13 | Closed records | New crop activities require an open crop season. New health events require an active, unarchived animal. | Implements "archived or closed records reject new activity". |
 | D-14 | Active farm | The active farm identifier is kept in browser storage and cleared on sign out. It is used only if the user is still a member. | Restores the working context after a reload without granting access. |
-| D-15 | Shipment module | The earlier shipment module remains in the code and API but is not routed in the farm portal. | Preserves completed work for a possible future decision. |
+| D-15 | Shipment module | The earlier shipment module remains in the code and API but is not routed in the farm portal. Superseded by D-21. | Preserves completed work for a possible future decision. |
 | D-16 | Priorities | Requirements are prioritised Must, Should, or Could for the first production release. | Gives a clear acceptance threshold: all Must requirements pass. |
 | D-17 | Reminder window | Reminders show items due within 7 days and all overdue items; the window becomes a farm setting. | A week suits field and animal scheduling and is easy to change later. |
 | D-18 | Business dates | Due, overdue, and monthly totals use the Africa/Nairobi calendar date. | Avoids items changing state at the wrong time for Kenyan users. |
 | D-19 | Report export | Reports export to CSV using the same query and filters as the screen. | Guarantees the exported data matches what the user reviewed. |
 | D-20 | Stock balance | Stock balance is derived from movements; direct editing of quantity is replaced by movements. | Required for an auditable balance and the no negative stock rule. |
+| D-21 | Shipment module removed | On 30 November 2026 the shipment (transport) module was removed from the code, API, tests and database (migration 2026_11_30_000001). Its data was exported to a CSV backup first. | The farm system does not use it; keeping unrouted code added maintenance and confusion. |
 
 ## 3. Mandatory reports
 

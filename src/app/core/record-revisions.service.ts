@@ -4,7 +4,6 @@ import { ApiService } from './api.service';
 import { AuthService } from './auth.service';
 
 interface RecordRevisions {
-  transports: string;
   documents: string;
   date: string;
 }
@@ -19,11 +18,6 @@ export class RecordRevisionsService {
   private readonly current = computed(() => {
     const snapshot = this.snapshot();
     return snapshot?.user === this.auth.user() ? snapshot.revisions : null;
-  });
-  readonly transports = computed(() => this.current()?.transports ?? null);
-  readonly register = computed(() => {
-    const current = this.current();
-    return current ? current.transports + ':' + current.date : null;
   });
   readonly documents = computed(() => this.current()?.documents ?? null);
 

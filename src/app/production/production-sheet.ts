@@ -1,9 +1,9 @@
 import { Component, computed, ElementRef, inject, input, output, signal, effect, untracked } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { errorMessage } from './api.service';
-import { Farm, farmCan, FarmService, ProductionKind, ProductionSession, ProductionSheetRow, ProductionSlot } from './farm.service';
-import { nairobiToday } from './farm-reminders';
+import { errorMessage } from '../core/api.service';
+import { Farm, farmCan, FarmService, ProductionKind, ProductionSession, ProductionSheetRow, ProductionSlot } from '../core/farm.service';
+import { nairobiToday } from '../workspace/farm-reminders';
 import { SESSION_COLORS } from './production-chart';
 
 export const PRODUCTION_UNITS: Record<ProductionKind, string> = { Milk: 'litres', Eggs: 'eggs', Weight: 'kg', Wool: 'kg' };
@@ -30,7 +30,7 @@ export function defaultSession(now = new Date()): ProductionSession {
 @Component({
   selector: 'app-production-sheet',
   imports: [DecimalPipe, FormsModule],
-  styleUrls: ['./farm-module.css', './production.css', './farm-theme.css'],
+  styleUrls: ['../shared/styles/farm-module.css', './production.css', '../shared/styles/farm-theme.css'],
   template: `<section class="sheet-card" aria-labelledby="sheet-title">
     <header class="sheet-head">
       <div>
