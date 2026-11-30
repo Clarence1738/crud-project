@@ -168,7 +168,6 @@ with the same farm membership and role checks as the screens above.
 | Audit history | /audit | Owner only (read) | Farm, crop, livestock, operations, membership and settings changes. |
 | Settings | /settings | Owner edits, members read | Reminder window for the dashboard, and finance access for Managers. |
 | System admin | /admin | System Administrators | Lists accounts; suspend or reactivate. Suspended accounts are signed out and cannot sign in. |
-| Functional coverage | /coverage | All | Maps every FS use case and report to its screen. |
 
 Give an account the System Administrator role from the `backend` folder:
 
@@ -229,7 +228,7 @@ The Angular code in `src/app` is grouped by feature:
 | `production/` | Daily production sheet and the production chart |
 | `reports/` | Reports R1 to R7 |
 | `members/` | Farm members and invitations |
-| `admin/` | System admin, farm settings and functional coverage |
+| `admin/` | System admin and farm settings |
 | `documents/` | Documents |
 
 On the backend, farm code lives in `backend/app/Farms`,

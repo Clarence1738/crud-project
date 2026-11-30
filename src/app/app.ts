@@ -6,6 +6,7 @@ import { filter, map } from 'rxjs';
 import { AuthService } from './core/auth.service';
 import { FarmService } from './core/farm.service';
 import { errorMessage } from './core/api.service';
+import { MODULE_ACCENTS, NAV_ITEMS } from './shared/navigation';
 
 @Component({
   selector: 'app-root',
@@ -24,34 +25,8 @@ export class App {
   readonly ready = signal(false);
   readonly busy = signal(false);
   readonly menuOpen = signal(false);
-  readonly sections: { label: string; icon: string; route: string; group: string; adminOnly?: boolean }[] = [
-    { group: 'Overview', label: 'Dashboard', icon: 'home', route: '/dashboard' },
-    { group: 'Farm setup', label: 'Farms', icon: 'globe', route: '/farms' },
-    { group: 'Farm setup', label: 'Fields', icon: 'map', route: '/fields' },
-    { group: 'Crops', label: 'Crop seasons', icon: 'product', route: '/crops' },
-    { group: 'Crops', label: 'Crop activities', icon: 'event', route: '/activities' },
-    { group: 'Crops', label: 'Harvests', icon: 'box', route: '/harvests' },
-    { group: 'Crops', label: 'Losses and incidents', icon: 'warning', route: '/incidents' },
-    { group: 'Livestock', label: 'Livestock', icon: 'food', route: '/livestock' },
-    { group: 'Livestock', label: 'Animal health', icon: 'favorites', route: '/health' },
-    { group: 'Livestock', label: 'Breeding', icon: 'like', route: '/breeding' },
-    { group: 'Livestock', label: 'Births', icon: 'add', route: '/births' },
-    { group: 'Livestock', label: 'Production', icon: 'chart', route: '/production' },
-    { group: 'Resources', label: 'Inventory', icon: 'box', route: '/inventory' },
-    { group: 'Resources', label: 'Stock movements', icon: 'refresh', route: '/movements' },
-    { group: 'Resources', label: 'Suppliers', icon: 'group', route: '/suppliers' },
-    { group: 'Resources', label: 'Stock locations', icon: 'home', route: '/locations' },
-    { group: 'Resources', label: 'Tasks', icon: 'checklist', route: '/tasks' },
-    { group: 'Resources', label: 'Equipment', icon: 'toolbox', route: '/equipment' },
-    { group: 'Resources', label: 'Maintenance', icon: 'preferences', route: '/maintenance' },
-    { group: 'Finance', label: 'Finance', icon: 'money', route: '/finance' },
-    { group: 'Information', label: 'Reports', icon: 'chart', route: '/reports' },
-    { group: 'Information', label: 'Documents', icon: 'file', route: '/documents' },
-    { group: 'Administration', label: 'Audit history', icon: 'clock', route: '/audit' },
-    { group: 'Administration', label: 'Settings', icon: 'preferences', route: '/settings' },
-    { group: 'Administration', label: 'System admin', icon: 'user', route: '/admin', adminOnly: true },
-    { group: 'Administration', label: 'Functional coverage', icon: 'bulletlist', route: '/coverage' },
-  ];
+  readonly sections = NAV_ITEMS;
+  readonly accents = MODULE_ACCENTS;
   private readonly router = inject(Router);
   private readonly farms = inject(FarmService);
   readonly section = toSignal(

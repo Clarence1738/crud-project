@@ -15,6 +15,8 @@ export class AuthService {
   private readonly currentUser = signal<User | null>(null);
   readonly user = computed(() => (this.api.expired() ? null : (this.currentUser()?.email ?? null)));
   readonly userId = computed(() => (this.api.expired() ? null : (this.currentUser()?.id ?? null)));
+  /** The signed-in user's name, for greetings. */
+  readonly displayName = computed(() => (this.api.expired() ? null : (this.currentUser()?.name ?? null)));
   /** System Administrators manage accounts; the API enforces this too. */
   readonly isAdmin = computed(() => !this.api.expired() && !!this.currentUser()?.is_admin);
 

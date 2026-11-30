@@ -391,3 +391,12 @@ input.sheet-input::placeholder {
     width: 100%;
   }
 }
+
+/* Title on the left; split toggle and "View all" grouped on the right */
+.production-panel .panel-heading > div:first-child {
+  margin-right: auto;
+}
+.production-panel .panel-heading {
+  justify-content: flex-start;
+  align-items: center;
+}

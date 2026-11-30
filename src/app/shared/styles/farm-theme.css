@@ -421,3 +421,25 @@ button.danger:hover:not(:disabled) {
     flex: 1 1 auto;
   }
 }
+
+/* "View all →" in a card header */
+.card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 2px 0;
+  color: var(--fm-primary);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.card-link:hover {
+  text-decoration: underline;
+}
+.card-link:focus-visible {
+  border-radius: 4px;
+  outline: none;
+  box-shadow: var(--fm-focus);
+}

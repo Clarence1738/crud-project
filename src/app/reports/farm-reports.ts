@@ -8,6 +8,8 @@ import { errorMessage } from '../core/api.service';
 import { CropSeason, Farm, farmCan, FarmService, LivestockRecord } from '../core/farm.service';
 import { addDays, nairobiToday } from '../workspace/farm-reminders';
 import { Skeleton } from '../shared/skeleton';
+import { PageBadge } from '../shared/page-badge';
+import { MODULE_ACCENTS } from '../shared/navigation';
 
 type Row = Record<string, unknown>;
 export interface ReportColumn {
@@ -163,7 +165,7 @@ export function runReport(id: ReportId, d: ReportData, f: ReportFilter): ReportR
           })),
           series: [
             { field: 'expected', name: 'Expected', color: '#a7b8b0' },
-            { field: 'harvested', name: 'Harvested', color: '#3f7d4c' },
+            { field: 'harvested', name: 'Harvested', color: MODULE_ACCENTS.Crops.fg },
           ],
         },
       };
@@ -222,7 +224,7 @@ export function runReport(id: ReportId, d: ReportData, f: ReportFilter): ReportR
           kind: 'pie',
           title: 'Active head count by species',
           data: [...species].map(([label, value]) => ({ label, value })),
-          series: [{ field: 'value', name: 'Head count', color: '#3f7d4c' }],
+          series: [{ field: 'value', name: 'Head count', color: MODULE_ACCENTS.Livestock.fg }],
         },
       };
     }
@@ -330,7 +332,7 @@ export function runReport(id: ReportId, d: ReportData, f: ReportFilter): ReportR
             reorder: r.reorder,
           })),
           series: [
-            { field: 'closing', name: 'Closing', color: '#3f7d4c' },
+            { field: 'closing', name: 'Closing', color: MODULE_ACCENTS.Resources.fg },
             { field: 'reorder', name: 'Reorder level', color: '#d8a33f' },
           ],
         },
@@ -378,7 +380,7 @@ export function runReport(id: ReportId, d: ReportData, f: ReportFilter): ReportR
           kind: 'pie',
           title: 'Tasks by status',
           data: [...byStatus].map(([label, value]) => ({ label, value })),
-          series: [{ field: 'value', name: 'Tasks', color: '#3f7d4c' }],
+          series: [{ field: 'value', name: 'Tasks', color: MODULE_ACCENTS.Resources.fg }],
         },
       };
     }
@@ -493,6 +495,7 @@ export function toCsv(result: ReportResult): string {
     DxChartComponent,
     DxPieChartComponent,
     Skeleton,
+    PageBadge,
   ],
   templateUrl: './farm-reports.html',
   styleUrls: [

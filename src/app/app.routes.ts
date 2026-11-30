@@ -32,7 +32,6 @@ export const routes: Routes = [
   { path: 'admin', loadComponent: () => import('./admin/farm-admin').then((module) => module.FarmAdmin) },
   { path: 'reports', loadComponent: () => import('./reports/farm-reports').then((module) => module.FarmReports) },
   { path: 'settings', loadComponent: () => import('./admin/farm-settings').then((module) => module.FarmSettings) },
-  { path: 'coverage', loadComponent: () => import('./admin/farm-coverage').then((module) => module.FarmCoverage) },
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
   { path: '**', redirectTo: 'dashboard' },
 ];

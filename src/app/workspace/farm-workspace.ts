@@ -1,24 +1,57 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
+import { Component, computed, HostListener, inject, OnInit, signal } from '@angular/core';
+import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DxDataGridComponent, DxiDataGridColumnComponent } from 'devextreme-angular/ui/data-grid';
 import { DxPieChartComponent } from 'devextreme-angular/ui/pie-chart';
 import { DxTemplateDirective } from 'devextreme-angular/core';
 import { FarmMembers } from '../members/farm-members';
 import { errorMessage } from '../core/api.service';
-import { CropSeason, Farm, farmCan, FarmField, FarmOverview, FarmService, LivestockRecord } from '../core/farm.service';
+import { CropSeason, Farm, farmCan, FarmField, FarmOverview, FarmService, LivestockRecord, ProductionTrend } from '../core/farm.service';
+import { AuthService } from '../core/auth.service';
 import { buildReminders, nairobiToday, Reminders } from './farm-reminders';
 import { Skeleton } from '../shared/skeleton';
 import { ProductionChart } from '../production/production-chart';
+import { EmptyState } from '../shared/empty-state';
+import { PageBadge } from '../shared/page-badge';
+import { Sparkline } from '../shared/sparkline';
+import { MODULE_ACCENTS } from '../shared/navigation';
+import { greeting, heroTiles, monthNetSeries, quickActions, QuickAction, todayLabel, updatedLabel } from './dashboard-summary';
 
-@Component({ selector: 'app-farm-workspace', imports: [DecimalPipe, FormsModule, DxDataGridComponent, DxiDataGridColumnComponent, DxPieChartComponent, DxTemplateDirective, FarmMembers, Skeleton, ProductionChart], templateUrl: './farm-workspace.html', styleUrls: ['./farm-workspace.css', './farm-land.css', '../shared/styles/farm-fluid.css', '../shared/styles/farm-collab.css', '../shared/styles/farm-preview.css', '../shared/styles/farm-theme.css'] })
+@Component({ selector: 'app-farm-workspace', imports: [DecimalPipe, NgTemplateOutlet, RouterLink, FormsModule, DxDataGridComponent, DxiDataGridColumnComponent, DxPieChartComponent, DxTemplateDirective, FarmMembers, Skeleton, ProductionChart, EmptyState, PageBadge, Sparkline], templateUrl: './farm-workspace.html', styleUrls: ['./farm-workspace.css', './farm-land.css', '../shared/styles/farm-fluid.css', '../shared/styles/farm-collab.css', '../shared/styles/farm-preview.css', '../shared/styles/farm-theme.css', './dashboard.css'] })
 export class FarmWorkspace implements OnInit {
   private readonly service = inject(FarmService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly auth = inject(AuthService);
   readonly reminders = signal<Reminders | null>(null);
+  /** Milk, eggs and wool for the last 14 days; empty when nothing is recorded. */
+  readonly produce = signal<ProductionTrend[]>([]);
+  /** Running net (KES) for each day of this month, for the money sparkline. */
+  readonly monthNet = signal<number[]>([]);
+  /** The reminders list shows the first three until the user expands it. */
+  readonly showAllReminders = signal(false);
+  readonly accents = MODULE_ACCENTS;
+  readonly greeting = computed(() => greeting(this.auth.displayName()));
+  readonly today = todayLabel();
+  readonly hero = computed(() => {
+    const r = this.reminders();
+    return r ? heroTiles(r, this.produce(), this.monthNet()) : [];
+  });
+  readonly visibleReminders = computed(() => {
+    const items = this.reminders()?.items ?? [];
+    return this.showAllReminders() ? items : items.slice(0, 3);
+  });
   readonly reminderDays = signal(7);
+  /** When the dashboard data was last loaded, shown as "Updated 15:24". */
+  readonly updatedAt = signal<Date | null>(null);
+  readonly updated = computed(() => { const at = this.updatedAt(); return at ? updatedLabel(at) : ''; });
+  /** Bumped by Refresh so the production chart reloads too. */
+  readonly refreshTick = signal(0);
+  readonly newMenuOpen = signal(false);
+  /** Shortcuts in the New menu, limited to what this member may create. */
+  readonly quickActions = computed(() => quickActions(this.activeFarm()));
+  readonly hasLivestock = computed(() => (this.overview()?.livestock || 0) > 0);
   readonly farms = signal<Farm[]>([]);
   readonly activeFarm = signal<Farm | null>(null);
   readonly overview = signal<FarmOverview | null>(null);
@@ -91,9 +124,35 @@ export class FarmWorkspace implements OnInit {
       this.service.operations(farm.id, 'inventory'), this.service.operations(farm.id, 'equipment'),
       finance ? this.service.operations(farm.id, 'finance') : Promise.resolve(null),
     ]);
-    this.reminders.set(buildReminders({ tasks, health, inventory, equipment, finance: money }, nairobiToday(), days));
+    const today = nairobiToday();
+    // Production is optional on the dashboard: a failure here must not hide the reminders.
+    const produce = await this.service.productionSummary(farm.id, 14).catch(() => [] as ProductionTrend[]);
+    this.produce.set(produce.filter((t) => t.series.some((p) => p.total > 0)));
+    this.monthNet.set(money ? monthNetSeries(money, today) : []);
+    this.showAllReminders.set(false);
+    this.reminders.set(buildReminders({ tasks, health, inventory, equipment, finance: money }, today, days));
+    this.updatedAt.set(new Date());
   }
   open(route: string): void { void this.router.navigateByUrl(route); }
+  /** Reloads the dashboard in place, keeping what is on screen until the new numbers arrive. */
+  async refresh(): Promise<void> {
+    const farm = this.activeFarm();
+    if (!farm || this.busy()) return;
+    this.refreshTick.update((n) => n + 1);
+    await this.selectFarm(farm.id);
+  }
+  runQuickAction(action: QuickAction): void {
+    this.newMenuOpen.set(false);
+    if (action.id === 'crop') this.openCrop();
+    else if (action.id === 'farm') this.openNewFarm();
+    else if (action.route) void this.router.navigateByUrl(action.route);
+  }
+  @HostListener('document:click', ['$event'])
+  closeMenuOutside(event: MouseEvent): void {
+    if (this.newMenuOpen() && !(event.target as HTMLElement | null)?.closest?.('.new-menu')) this.newMenuOpen.set(false);
+  }
+  @HostListener('document:keydown.escape')
+  closeMenu(): void { this.newMenuOpen.set(false); }
   openNewFarm(): void {
     this.editingFarmId.set(null);
     this.farmDraft = { name: '', county: 'Nakuru', location: '', size_hectares: null, notes: '' };

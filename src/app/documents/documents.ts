@@ -7,11 +7,13 @@ import { DxPopupComponent } from 'devextreme-angular/ui/popup';
 import { DocumentRecord, DocumentService } from './document.service';
 import { errorMessage } from '../core/api.service';
 import { Skeleton } from '../shared/skeleton';
+import { PageBadge } from '../shared/page-badge';
+import { EmptyState } from '../shared/empty-state';
 import { RecordRevisionsService } from '../core/record-revisions.service';
 
 @Component({
   selector: 'app-documents',
-  imports: [Skeleton, FormsModule, DxTemplateDirective, DxButtonComponent, DxPopupComponent],
+  imports: [Skeleton, PageBadge, EmptyState, FormsModule, DxTemplateDirective, DxButtonComponent, DxPopupComponent],
   templateUrl: './documents.html',
   styleUrls: ['./documents.css', '../shared/styles/farm-theme.css'],
 })

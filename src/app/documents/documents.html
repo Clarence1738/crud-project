@@ -1,5 +1,6 @@
 <header class="module-head">
   <div>
+    <app-page-badge />
     <h1>Documents</h1>
     <p>Upload and keep private files such as receipts, certificates and contracts. Only you can see them.</p>
   </div>
@@ -90,7 +91,7 @@
             </tr>
           } @else {
             <tr>
-              <td colspan="3" class="empty">No documents on this page</td>
+              <td colspan="3" class="empty-cell"><app-empty-state illustration="docs" title="No documents yet" message="Upload receipts, certificates or contracts with the form above. Only you can see them." /></td>
             </tr>
           }
         }

@@ -46,6 +46,8 @@
 .topbar { position: sticky; top: 0; z-index: 20; height: 60px; gap: 16px; padding: 0 clamp(20px, 3vw, 48px); border-bottom: 1px solid var(--fm-border); background: rgba(255,255,255,.92); backdrop-filter: saturate(1.4) blur(8px); font-weight: 400; }
 .breadcrumb { display: flex; flex: 1 1 auto; align-items: center; gap: 6px; min-width: 0; color: var(--fm-text-subtle); font-size: 13px; }
 .breadcrumb .dx-icon { font-size: 12px; }
+.crumb-group { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.crumb-dot { width: 7px; height: 7px; border-radius: 50%; }
 .breadcrumb strong { overflow: hidden; color: var(--fm-text); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .topbar-kicker { margin: 0 0 2px; color: #7b9188; font-size: 9px; line-height: 1; letter-spacing: 1.4px; }
 .account-menu { margin-left: auto; display: flex; align-items: center; gap: 11px; }

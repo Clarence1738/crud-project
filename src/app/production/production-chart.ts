@@ -25,6 +25,19 @@ export const SPECIES_COLORS: Record<string, string> = {
 };
 
 type SplitBy = 'session' | 'species';
+
+/**
+ * Today's total against yesterday's, as a percentage. Until today is complete (every animal
+ * recorded, and at least as many sessions as yesterday) the change would be misleading, so
+ * 'incomplete' is returned instead; null when there is nothing to compare with.
+ */
+export function dayChange(c: ProductionCompare): number | null | 'incomplete' {
+  if (!c.yesterday) return null;
+  const sessionsToday = c.sessions.filter((s) => s.today > 0).length;
+  const sessionsYesterday = c.sessions.filter((s) => s.yesterday > 0).length;
+  if (!c.today || c.animals_today < c.animals_active || sessionsToday < sessionsYesterday) return 'incomplete';
+  return Math.round(((c.today - c.yesterday) / c.yesterday) * 1000) / 10;
+}
 type TooltipInfo = { argumentText?: string; points?: { seriesName?: string; value?: unknown }[] };
 
 /**
@@ -49,6 +62,9 @@ type TooltipInfo = { argumentText?: string; points?: { seriesName?: string; valu
           <button type="button" [class.active]="splitBy() === 'session'" [attr.aria-pressed]="splitBy() === 'session'" (click)="splitBy.set('session')">By session</button>
           <button type="button" [class.active]="splitBy() === 'species'" [attr.aria-pressed]="splitBy() === 'species'" (click)="splitBy.set('species')">By animal type</button>
         </div>
+      }
+      @if (moreLink(); as link) {
+        <a class="card-link" [routerLink]="link">View all <span aria-hidden="true">→</span></a>
       }
     </div>
     @if (error()) {
@@ -157,6 +173,8 @@ export class ProductionChart {
   readonly farmId = input<string | null>(null);
   /** Bump to reload after a sheet is saved. */
   readonly refresh = input(0);
+  /** On the dashboard, a "View all" link to the production page. */
+  readonly moreLink = input<string | null>(null);
   readonly trends = signal<ProductionTrend[]>([]);
   readonly splitBy = signal<SplitBy>('session');
   readonly loading = signal(true);
@@ -192,19 +210,8 @@ export class ProductionChart {
     }),
   );
 
+  readonly dayChange = dayChange;
   /** Animal types first, then the all-animals total when there is more than one. */
-  /**
-   * Today's total against yesterday's. Until today is complete (every animal recorded, and at
-   * least as many sessions as yesterday) the change would be misleading, so it is withheld.
-   */
-  dayChange(c: ProductionCompare): number | null | 'incomplete' {
-    if (!c.yesterday) return null;
-    const sessionsToday = c.sessions.filter((s) => s.today > 0).length;
-    const sessionsYesterday = c.sessions.filter((s) => s.yesterday > 0).length;
-    if (c.today > 0 && (c.animals_today < c.animals_active || sessionsToday < sessionsYesterday)) return 'incomplete';
-    if (!c.today) return 'incomplete';
-    return Math.round(((c.today - c.yesterday) / c.yesterday) * 1000) / 10;
-  }
   rowsFor(t: ProductionTrend): ProductionCompare[] {
     return [...t.compare.filter((c) => c.species), ...t.compare.filter((c) => !c.species)];
   }

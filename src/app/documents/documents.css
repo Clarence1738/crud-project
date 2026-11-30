@@ -225,3 +225,7 @@ td .actions {
 .skeleton-cell {
   padding: 0;
 }
+
+.empty-cell {
+  padding: 16px;
+}

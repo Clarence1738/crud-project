@@ -6,6 +6,7 @@ import { errorMessage } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { AdminUser, FarmService } from '../core/farm.service';
 import { Skeleton } from '../shared/skeleton';
+import { PageBadge } from '../shared/page-badge';
 
 /**
  * System Administrator screen: review accounts and suspend or reactivate them.
@@ -13,7 +14,7 @@ import { Skeleton } from '../shared/skeleton';
  */
 @Component({
   selector: 'app-farm-admin',
-  imports: [DatePipe, DxDataGridComponent, DxiDataGridColumnComponent, DxTemplateDirective, Skeleton],
+  imports: [DatePipe, DxDataGridComponent, DxiDataGridColumnComponent, DxTemplateDirective, Skeleton, PageBadge],
   styleUrls: [
     '../shared/styles/farm-module.css',
     '../shared/styles/farm-fluid.css',
@@ -24,6 +25,7 @@ import { Skeleton } from '../shared/skeleton';
   template: ` <section class="module-page">
     <header class="module-head">
       <div>
+        <app-page-badge />
         <h1>System administration</h1>
         <p>
           Review user accounts and suspend or reactivate access. Suspended accounts are signed out

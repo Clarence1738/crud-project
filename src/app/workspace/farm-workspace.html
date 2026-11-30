@@ -1,10 +1,24 @@
 <section class="farm-page">
   <header class="page-head">
-    <div><h1>{{ mode() === 'dashboard' ? 'Farm dashboard' : mode() === 'crops' ? 'Crop management' : mode() === 'livestock' ? 'Livestock management' : 'My farms' }}</h1><p>{{ subtitle() }}</p></div>
-    <div class="farm-picker"><label>Active farm<select [ngModel]="activeFarm()?.id || ''" (ngModelChange)="selectFarm($event)"><option value="" disabled>Select a farm</option>@for(farm of farms();track farm.id){<option [value]="farm.id">{{farm.name}} · {{farm.county}}</option>}</select></label><button [class.primary]="mode() === 'farms'" (click)="openNewFarm()"><span class="dx-icon dx-icon-add"></span>Add farm</button></div>
+    <div><app-page-badge/>@if(mode() === 'dashboard'){<h1>{{ greeting() }}</h1>
+      <p class="dash-meta">{{ today }}@if(activeFarm(); as f){ · {{ f.name }}, {{ f.location || f.county }}}@if(updated()){<span class="updated"> · {{ updated() }}</span><button type="button" class="icon-btn" title="Refresh" aria-label="Refresh the dashboard" [disabled]="busy()" (click)="refresh()"><span class="dx-icon dx-icon-refresh" [class.spinning]="busy()" aria-hidden="true"></span></button>}</p>
+    }@else{<h1>{{ mode() === 'crops' ? 'Crop management' : mode() === 'livestock' ? 'Livestock management' : 'My farms' }}</h1><p>{{ subtitle() }}</p>}</div>
+    <div class="farm-picker"><label>Active farm<select [ngModel]="activeFarm()?.id || ''" (ngModelChange)="selectFarm($event)"><option value="" disabled>Select a farm</option>@for(farm of farms();track farm.id){<option [value]="farm.id">{{farm.name}} · {{farm.county}}</option>}</select></label>
+      @if(mode() === 'dashboard' && activeFarm()){
+        <div class="new-menu">
+          <button type="button" aria-haspopup="menu" [attr.aria-expanded]="newMenuOpen()" (click)="newMenuOpen.set(!newMenuOpen())"><span class="dx-icon dx-icon-add" aria-hidden="true"></span>New<span class="dx-icon dx-icon-chevrondown caret" aria-hidden="true"></span></button>
+          @if(newMenuOpen()){
+            <div class="menu" role="menu" aria-label="Create new">
+              @for(action of quickActions(); track action.id){<button type="button" role="menuitem" (click)="runQuickAction(action)"><span class="dx-icon dx-icon-{{ action.icon }}" aria-hidden="true"></span>{{ action.label }}</button>}
+            </div>
+          }
+        </div>
+        @if(hasLivestock()){<button type="button" class="primary" (click)="open('/production')"><span class="dx-icon dx-icon-edit" aria-hidden="true"></span>Record production</button>}
+      }@else{<button [class.primary]="mode() === 'farms'" (click)="openNewFarm()"><span class="dx-icon dx-icon-add"></span>Add farm</button>}
+    </div>
   </header>
   @if(error()){<p class="error" role="alert">{{error()}}</p>}
-  @if(!busy() && !loading() && !farms().length){<div class="empty"><h2>Create your first farm</h2><p>Add a farm to begin recording crops and livestock.</p><button class="primary" (click)="openNewFarm()">Add farm</button><form class="join-inline" (ngSubmit)="joinWithCode()"><label>Or join a farm with an invitation code<input name="emptyJoinCode" [(ngModel)]="joinCode" required maxlength="100" autocomplete="off"></label><button [disabled]="busy() || !joinCode">Join farm</button></form></div>}
+  @if(!busy() && !loading() && !farms().length){<app-empty-state illustration="barn" title="Create your first farm" message="Add a farm to start recording fields, crops, livestock and finances. You can invite your managers and workers once it is set up." actionLabel="Add farm" (action)="openNewFarm()"><form class="join-inline" (ngSubmit)="joinWithCode()"><label>Or join a farm with an invitation code<input name="emptyJoinCode" [(ngModel)]="joinCode" required maxlength="100" autocomplete="off"></label><button [disabled]="busy() || !joinCode">Join farm</button></form></app-empty-state>}
   @if(mode()==='dashboard' && loading()){
     <div class="dashboard-skeleton" aria-busy="true"><span class="sr-only" role="status">Loading the farm dashboard…</span>
       <div class="sk-card sk-welcome"><div><i class="sk sk-line w-20"></i><i class="sk sk-line lg w-40"></i><i class="sk sk-line w-30"></i></div><i class="sk sk-pill"></i></div>
@@ -19,48 +33,86 @@
   }
   @if(activeFarm();as farm){
     @if(mode()==='dashboard' && !loading()){
-      <div class="dashboard-welcome"><div><span class="dashboard-label">CURRENT FARM</span><h2>{{farm.name}}</h2><p>{{farm.location || farm.county}} · Operational overview</p></div><span class="farm-status"><i></i> Active farm</span></div>
-      <div class="stats">
-        <article><span class="stat-icon crop-icon dx-icon dx-icon-product"></span><div><span>Active crop seasons</span><strong>{{overview()?.active_crops||0}}</strong><small>Currently using land</small></div></article>
-        <article><span class="stat-icon animal-icon dx-icon dx-icon-food"></span><div><span>Livestock count</span><strong>{{overview()?.livestock||0}}</strong><small>Active animals and groups</small></div></article>
-        <article><span class="stat-icon records-icon dx-icon dx-icon-rowfield"></span><div><span>Crop records</span><strong>{{overview()?.crops||0}}</strong><small>All recorded seasons</small></div></article>
-        <article><span class="stat-icon land-icon dx-icon dx-icon-map"></span><div><span>Farm size</span><strong>{{farm.size_hectares||'—'}} <small>ha</small></strong><small>Registered land area</small></div></article>
-      </div>
-      @if(reminders();as r){
-      <div class="reminder-cards">
-        <button type="button" class="reminder-card" [class.alert]="r.overdueTasks" (click)="open('/tasks')"><span class="dx-icon dx-icon-clock"></span><div><span>Overdue tasks</span><strong>{{r.overdueTasks}}</strong></div></button>
-        <button type="button" class="reminder-card" [class.alert]="r.healthDue" (click)="open('/health')"><span class="dx-icon dx-icon-favorites"></span><div><span>Health due</span><strong>{{r.healthDue}}</strong></div></button>
-        <button type="button" class="reminder-card" [class.alert]="r.lowStock" (click)="open('/inventory')"><span class="dx-icon dx-icon-box"></span><div><span>Low stock</span><strong>{{r.lowStock}}</strong></div></button>
-        <button type="button" class="reminder-card" [class.alert]="r.maintenanceDue" (click)="open('/equipment')"><span class="dx-icon dx-icon-toolbox"></span><div><span>Maintenance due</span><strong>{{r.maintenanceDue}}</strong></div></button>
-        @if(r.month;as m){<button type="button" class="reminder-card money" (click)="open('/finance')"><span class="dx-icon dx-icon-money"></span><div><span>This month (KES)</span><strong>{{m.income - m.expenses | number:'1.0-0'}}</strong><small>In {{m.income | number:'1.0-0'}} · Out {{m.expenses | number:'1.0-0'}}</small></div></button>}
-      </div>
-      <section class="reminder-list"><div class="panel-heading"><div><h2>Reminders</h2><p>Overdue, or due within {{reminderDays()}} days</p></div></div>
-        @for(item of r.items.slice(0,8);track $index){<button type="button" class="reminder-row" (click)="open(item.route)"><span class="reminder-dot" [class.overdue]="item.overdue"></span><span><strong>{{item.title}}</strong><small>{{item.detail}}</small></span><time>{{item.overdue ? 'Overdue · ' : ''}}{{item.date}}</time></button>}
-        @empty{<p>Nothing is overdue or due soon.</p>}
+      <section class="hero" aria-label="Today at a glance">
+        @for (tile of hero(); track tile.label) {
+          <button type="button" class="hero-tile" [style.--tile-fg]="tile.accent.fg" [style.--tile-soft]="tile.accent.soft" (click)="open(tile.route)">
+            <span class="hero-head"><span class="hero-icon dx-icon dx-icon-{{ tile.icon }}" aria-hidden="true"></span>{{ tile.label }}</span>
+            <strong class="hero-value">{{ tile.value | number: (tile.digits ? '1.0-' + tile.digits : '1.0-0') }}@if (tile.unit) {<small> {{ tile.unit }}</small>}</strong>
+            <span class="hero-note" [class]="'tone-' + tile.tone">{{ tile.note }}</span>
+            @if (tile.spark.length > 1) {
+              <app-sparkline [values]="tile.spark" [color]="tile.accent.fg" [label]="tile.sparkLabel" />
+            }
+          </button>
+        }
       </section>
-      }
-      @if((overview()?.livestock||0)>0){<app-production-chart [farmId]="farm.id"/>}
-      <div class="panels">
-        <section class="land-panel">
-          <div class="panel-heading"><div><h2>Land utilization</h2><p>Active crop allocation in hectares</p></div><strong>{{overview()?.land?.used_percentage ?? 0}}%</strong></div>
-          @if((overview()?.land?.total_hectares||0)>0){
-            <dx-pie-chart type="doughnut" [dataSource]="landChart()" [series]="{argumentField:'label',valueField:'hectares'}" [palette]="landPalette" [legend]="{verticalAlignment:'bottom',horizontalAlignment:'center'}" [tooltip]="{enabled:true}" [innerRadius]="0.7" [size]="{height:290}"/>
-            <div class="land-totals">
-              <article class="used-land"><span>Used land</span><div><strong>{{overview()?.land?.used_hectares}}</strong><small>ha</small></div><p>Allocated to active crops</p></article>
-              <article class="available-land"><span>Available land</span><div><strong>{{overview()?.land?.remaining_hectares}}</strong><small>ha</small></div><p>Ready for allocation</p></article>
-              <article class="total-land"><span>Total farm area</span><div><strong>{{overview()?.land?.total_hectares}}</strong><small>ha</small></div><p>Registered farm size</p></article>
-            </div>
-            @if((overview()?.land?.overallocated_hectares||0)>0){<p class="land-warning">Crop allocations exceed the farm size by {{overview()?.land?.overallocated_hectares}} hectares.</p>}
-          }@else{<p>Add the farm size to calculate land utilization.</p>}
-        </section>
-        <section><h2>Livestock summary</h2>@for(item of overview()?.livestock_breakdown||[];track item.species){<div class="summary-row"><span>{{item.species}}</span><strong>{{item.count}}</strong></div>}@empty{<p>No livestock recorded yet.</p>}</section>
+      <div class="stats stats-compact">
+        <article><span class="stat-icon dx-icon dx-icon-product" [style.color]="accents.Crops.fg" [style.background]="accents.Crops.soft"></span><div><span>Active crop seasons</span><strong>{{overview()?.active_crops||0}}</strong><small>Currently using land</small></div></article>
+        <article><span class="stat-icon dx-icon dx-icon-food" [style.color]="accents.Livestock.fg" [style.background]="accents.Livestock.soft"></span><div><span>Livestock count</span><strong>{{overview()?.livestock||0}}</strong><small>Active animals and groups</small></div></article>
+        <article><span class="stat-icon dx-icon dx-icon-rowfield" [style.color]="accents.Crops.fg" [style.background]="accents.Crops.soft"></span><div><span>Crop records</span><strong>{{overview()?.crops||0}}</strong><small>All recorded seasons</small></div></article>
+        <article><span class="stat-icon dx-icon dx-icon-map" [style.color]="accents['Farm setup'].fg" [style.background]="accents['Farm setup'].soft"></span><div><span>Farm size</span><strong>{{farm.size_hectares||'—'}} <small>ha</small></strong><small>{{farm.location || farm.county}}</small></div></article>
       </div>
+      <div class="dash-columns">
+        <div class="dash-main">
+          @if(produce().length){<app-production-chart [farmId]="farm.id" [refresh]="refreshTick()" moreLink="/production"/>}
+          @else{<ng-container *ngTemplateOutlet="landCard"/>}
+        </div>
+        <aside class="dash-side" aria-label="Reminders and farm summary">
+          @if(reminders();as r){
+          <section class="card reminder-list" aria-labelledby="reminders-title">
+            <div class="card-head">
+              <div><h2 id="reminders-title">Reminders</h2><p>Overdue, or due within {{reminderDays()}} days</p></div>
+              <a class="card-link" routerLink="/tasks">Tasks <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="reminder-chips">
+              <button type="button" class="chip" [class.alert]="r.overdueTasks" [style.--chip-fg]="accents.Resources.fg" (click)="open('/tasks')"><span class="dx-icon dx-icon-clock" aria-hidden="true"></span>{{r.overdueTasks}} overdue tasks</button>
+              <button type="button" class="chip" [class.alert]="r.healthDue" [style.--chip-fg]="accents.Livestock.fg" (click)="open('/health')"><span class="dx-icon dx-icon-favorites" aria-hidden="true"></span>{{r.healthDue}} health due</button>
+              <button type="button" class="chip" [class.alert]="r.lowStock" [style.--chip-fg]="accents.Resources.fg" (click)="open('/inventory')"><span class="dx-icon dx-icon-box" aria-hidden="true"></span>{{r.lowStock}} low stock</button>
+              <button type="button" class="chip" [class.alert]="r.maintenanceDue" [style.--chip-fg]="accents.Resources.fg" (click)="open('/equipment')"><span class="dx-icon dx-icon-toolbox" aria-hidden="true"></span>{{r.maintenanceDue}} maintenance</button>
+            </div>
+            @for(item of visibleReminders();track $index){<button type="button" class="reminder-row" (click)="open(item.route)"><span class="reminder-dot" [class.overdue]="item.overdue"></span><span><strong>{{item.title}}</strong><small>{{item.detail}}</small></span><time>{{item.overdue ? 'Overdue · ' : ''}}{{item.date}}</time></button>}
+            @empty{<p class="all-clear"><span class="dx-icon dx-icon-check" aria-hidden="true"></span> Nothing is overdue or due soon.</p>}
+            @if(r.items.length > 3){
+              <button type="button" class="show-more" [attr.aria-expanded]="showAllReminders()" (click)="showAllReminders.set(!showAllReminders())">
+                {{ showAllReminders() ? 'Show fewer' : 'View all ' + r.items.length + ' reminders' }}<span class="dx-icon" [class.dx-icon-chevrondown]="!showAllReminders()" [class.dx-icon-chevronup]="showAllReminders()" aria-hidden="true"></span>
+              </button>
+            }
+          </section>
+          }
+          @if(produce().length){<ng-container *ngTemplateOutlet="landCard"/>}
+          <section class="card" aria-labelledby="livestock-title">
+            <div class="card-head">
+              <div><h2 id="livestock-title">Livestock</h2><p>Active animals by type</p></div>
+              <a class="card-link" routerLink="/livestock">View all <span aria-hidden="true">→</span></a>
+            </div>
+            @for(item of overview()?.livestock_breakdown||[];track item.species){<div class="summary-row"><span>{{item.species}}</span><strong>{{item.count | number}}</strong></div>}
+            @empty{<p class="card-empty">No livestock recorded yet.</p>}
+          </section>
+        </aside>
+      </div>
+      <ng-template #landCard>
+        <section class="card land-panel" aria-labelledby="land-title">
+          <div class="card-head">
+            <div><h2 id="land-title">Land utilization</h2><p>Active crop allocation in hectares</p></div>
+            <a class="card-link" routerLink="/fields">Fields <span aria-hidden="true">→</span></a>
+          </div>
+          @if((overview()?.land?.total_hectares||0)>0){
+            <p class="land-headline"><strong>{{overview()?.land?.used_percentage ?? 0}}%</strong> in use</p>
+            <dx-pie-chart type="doughnut" [dataSource]="landChart()" [series]="{argumentField:'label',valueField:'hectares'}" [palette]="landPalette" [legend]="{verticalAlignment:'bottom',horizontalAlignment:'center'}" [tooltip]="{enabled:true}" [innerRadius]="0.7" [size]="{height:260}"/>
+            <dl class="land-list">
+              <div><dt>Used</dt><dd>{{overview()?.land?.used_hectares}} <small>ha</small></dd></div>
+              <div><dt>Available</dt><dd>{{overview()?.land?.remaining_hectares}} <small>ha</small></dd></div>
+              <div><dt>Total farm area</dt><dd>{{overview()?.land?.total_hectares}} <small>ha</small></dd></div>
+            </dl>
+            @if((overview()?.land?.overallocated_hectares||0)>0){<p class="land-warning">Crop allocations exceed the farm size by {{overview()?.land?.overallocated_hectares}} hectares.</p>}
+          }@else{<p class="card-empty">Add the farm size to calculate land utilization.</p>}
+        </section>
+      </ng-template>
     } @else if(mode()==='crops'){
       <div class="toolbar"><div><h2>{{showArchived() ? 'Archived crop seasons' : 'Crop seasons'}}</h2><p>Maize, beans, potatoes and tomatoes.</p></div><div class="toolbar-actions"><label class="archive-toggle"><input type="checkbox" [checked]="showArchived()" (change)="toggleArchived()"> Show archived</label>@if(canManage() && !showArchived()){<button class="primary" (click)="openCrop()"><span class="dx-icon dx-icon-add"></span>Add crop season</button>}</div></div>
-      @if(loading()){<app-skeleton [columns]="9" label="Loading crop seasons…"/>}@else{<section class="grid-card"><dx-data-grid [dataSource]="crops()" keyExpr="id" [showBorders]="false" [rowAlternationEnabled]="true" [columnAutoWidth]="true" [filterRow]="{visible:true}" [headerFilter]="{visible:true}"><dxi-data-grid-column dataField="crop"/><dxi-data-grid-column dataField="variety"/><dxi-data-grid-column dataField="field_name" caption="Field"/><dxi-data-grid-column dataField="area_hectares" caption="Area (ha)"/><dxi-data-grid-column dataField="planted_on" caption="Planted"/><dxi-data-grid-column dataField="expected_harvest_date" caption="Expected harvest"/><dxi-data-grid-column dataField="expected_yield_kg" caption="Expected (kg)"/><dxi-data-grid-column dataField="harvested_kg" caption="Harvested (kg)"/><dxi-data-grid-column dataField="status"/>@if(canManage()){<dxi-data-grid-column caption="Actions" cellTemplate="cropActions" [allowFiltering]="false" [allowSorting]="false"/>}<div *dxTemplate="let cell of 'cropActions'" class="row-actions">@if(showArchived()){<button type="button" (click)="setArchived('crop',cell.data.id,false)">Restore</button>}@else{<button type="button" (click)="openCrop(cell.data)">Edit</button><button type="button" (click)="setArchived('crop',cell.data.id,true)">Archive</button>}</div></dx-data-grid></section>}
+      @if(loading()){<app-skeleton [columns]="9" label="Loading crop seasons…"/>}@else if(!crops().length){@if(showArchived()){<app-empty-state illustration="field" title="No archived crop seasons" message="Seasons you archive are kept here with their full history."/>}@else{<app-empty-state illustration="field" title="No crop seasons yet" message="Plan a season on one of your fields to follow it from planting to harvest." [actionLabel]="canManage() ? 'Add crop season' : ''" (action)="openCrop()"/>}}@else{<section class="grid-card"><dx-data-grid [dataSource]="crops()" keyExpr="id" [showBorders]="false" [rowAlternationEnabled]="true" [columnAutoWidth]="true" [filterRow]="{visible:true}" [headerFilter]="{visible:true}"><dxi-data-grid-column dataField="crop"/><dxi-data-grid-column dataField="variety"/><dxi-data-grid-column dataField="field_name" caption="Field"/><dxi-data-grid-column dataField="area_hectares" caption="Area (ha)"/><dxi-data-grid-column dataField="planted_on" caption="Planted"/><dxi-data-grid-column dataField="expected_harvest_date" caption="Expected harvest"/><dxi-data-grid-column dataField="expected_yield_kg" caption="Expected (kg)"/><dxi-data-grid-column dataField="harvested_kg" caption="Harvested (kg)"/><dxi-data-grid-column dataField="status"/>@if(canManage()){<dxi-data-grid-column caption="Actions" cellTemplate="cropActions" [allowFiltering]="false" [allowSorting]="false"/>}<div *dxTemplate="let cell of 'cropActions'" class="row-actions">@if(showArchived()){<button type="button" (click)="setArchived('crop',cell.data.id,false)">Restore</button>}@else{<button type="button" (click)="openCrop(cell.data)">Edit</button><button type="button" (click)="setArchived('crop',cell.data.id,true)">Archive</button>}</div></dx-data-grid></section>}
     } @else if(mode()==='livestock'){
       <div class="toolbar"><div><h2>{{showArchived() ? 'Archived livestock records' : 'Livestock records'}}</h2><p>Individual animals and livestock groups.</p></div><div class="toolbar-actions"><label class="archive-toggle"><input type="checkbox" [checked]="showArchived()" (change)="toggleArchived()"> Show archived</label>@if(canManage() && !showArchived()){<button class="primary" (click)="openLivestock()"><span class="dx-icon dx-icon-add"></span>Add livestock</button>}</div></div>
-      @if(loading()){<app-skeleton [columns]="8" label="Loading livestock…"/>}@else{<section class="grid-card"><dx-data-grid [dataSource]="livestock()" keyExpr="id" [showBorders]="false" [rowAlternationEnabled]="true" [columnAutoWidth]="true" [filterRow]="{visible:true}"><dxi-data-grid-column dataField="tracking_type" caption="Tracking"/><dxi-data-grid-column dataField="tag_number" caption="Tag"/><dxi-data-grid-column dataField="group_name" caption="Group"/><dxi-data-grid-column dataField="species"/><dxi-data-grid-column dataField="breed"/><dxi-data-grid-column dataField="sex"/><dxi-data-grid-column dataField="quantity"/><dxi-data-grid-column dataField="status"/><dxi-data-grid-column dataField="location"/>@if(canManage()){<dxi-data-grid-column caption="Actions" cellTemplate="livestockActions" [allowFiltering]="false" [allowSorting]="false"/>}<div *dxTemplate="let cell of 'livestockActions'" class="row-actions">@if(showArchived()){<button type="button" (click)="setArchived('livestock',cell.data.id,false)">Restore</button>}@else{<button type="button" (click)="openLivestock(cell.data)">Edit</button><button type="button" (click)="setArchived('livestock',cell.data.id,true)">Archive</button>}</div></dx-data-grid></section>}
+      @if(loading()){<app-skeleton [columns]="8" label="Loading livestock…"/>}@else if(!livestock().length){@if(showArchived()){<app-empty-state illustration="cow" title="No archived livestock" message="Animals and groups you archive are kept here with their records."/>}@else{<app-empty-state illustration="cow" title="No livestock yet" message="Register an animal by its tag, or a group such as a poultry flock, to track health, breeding and production." [actionLabel]="canManage() ? 'Add livestock' : ''" (action)="openLivestock()"/>}}@else{<section class="grid-card"><dx-data-grid [dataSource]="livestock()" keyExpr="id" [showBorders]="false" [rowAlternationEnabled]="true" [columnAutoWidth]="true" [filterRow]="{visible:true}"><dxi-data-grid-column dataField="tracking_type" caption="Tracking"/><dxi-data-grid-column dataField="tag_number" caption="Tag"/><dxi-data-grid-column dataField="group_name" caption="Group"/><dxi-data-grid-column dataField="species"/><dxi-data-grid-column dataField="breed"/><dxi-data-grid-column dataField="sex"/><dxi-data-grid-column dataField="quantity"/><dxi-data-grid-column dataField="status"/><dxi-data-grid-column dataField="location"/>@if(canManage()){<dxi-data-grid-column caption="Actions" cellTemplate="livestockActions" [allowFiltering]="false" [allowSorting]="false"/>}<div *dxTemplate="let cell of 'livestockActions'" class="row-actions">@if(showArchived()){<button type="button" (click)="setArchived('livestock',cell.data.id,false)">Restore</button>}@else{<button type="button" (click)="openLivestock(cell.data)">Edit</button><button type="button" (click)="setArchived('livestock',cell.data.id,true)">Archive</button>}</div></dx-data-grid></section>}
     } @else if(mode()!=='dashboard'){
       <div class="farm-grid">
         @for(item of farms();track item.id){

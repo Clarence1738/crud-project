@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { errorMessage } from '../core/api.service';
 import { Farm, farmCan, FarmService, FarmSettings as Settings } from '../core/farm.service';
 import { Skeleton } from '../shared/skeleton';
+import { PageBadge } from '../shared/page-badge';
 
 const DEFAULTS: Settings = {
   reminder_days: 7,
@@ -30,7 +31,7 @@ const MONTHS = [
 /** Per farm options. Every member can read them; only the owner can change them. */
 @Component({
   selector: 'app-farm-settings',
-  imports: [FormsModule, Skeleton],
+  imports: [FormsModule, Skeleton, PageBadge],
   styleUrls: [
     '../shared/styles/farm-module.css',
     '../shared/styles/farm-fluid.css',
@@ -41,6 +42,7 @@ const MONTHS = [
   template: ` <section class="module-page">
     <header class="module-head">
       <div>
+        <app-page-badge />
         <h1>Farm settings</h1>
         <p>Reminder window, finance access and regional defaults for the active farm.</p>
       </div>

@@ -1,6 +1,5 @@
 import { addDays, buildReminders, nairobiToday } from '../workspace/farm-reminders';
 import { ReportData, runReport, toCsv } from './farm-reports';
-import { COVERAGE } from '../admin/farm-coverage';
 import { CropSeason, farmCan, LivestockRecord } from '../core/farm.service';
 
 const today = '2026-11-26';
@@ -183,13 +182,3 @@ describe('Finance access', () => {
   });
 });
 
-describe('Functional coverage', () => {
-  it('marks every function as working', () => {
-    expect(COVERAGE.every((r) => r.status === 'Working')).toBe(true);
-  });
-
-  it('lists every FS use case', () => {
-    const covered = new Set(COVERAGE.map((r) => r.ref));
-    for (let n = 1; n <= 24; n++) expect(covered).toContain(`UC-${String(n).padStart(2, '0')}`);
-  });
-});

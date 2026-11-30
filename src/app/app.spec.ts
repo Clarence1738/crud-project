@@ -14,6 +14,7 @@ describe('App shell', () => {
   const auth = {
     user: signal<string | null>(null),
     isAdmin: signal(false),
+    displayName: signal<string | null>('Alice Wanjiru'),
     restore: vi.fn(),
     login: vi.fn(),
     logout: vi.fn(),
@@ -78,8 +79,8 @@ describe('App shell', () => {
     await vi.waitFor(
       () => {
         fixture.detectChanges();
-        expect(fixture.nativeElement.querySelector('app-farm-workspace h1')?.textContent).toContain(
-          'Farm dashboard',
+        expect(fixture.nativeElement.querySelector('app-farm-workspace h1')?.textContent?.trim()).toMatch(
+          /^Good (morning|afternoon|evening), Alice$/,
         );
       },
       { timeout: 4_000, interval: 100 },

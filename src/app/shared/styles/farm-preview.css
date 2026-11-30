@@ -1,4 +1,4 @@
-/* Shared styles for the dashboard reminders, reports, settings and coverage screens. */
+/* Shared styles for the dashboard reminders, reports, settings and system admin screens. */
 .reminder-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
@@ -189,7 +189,7 @@
   font-size: 13px;
 }
 
-/* Settings and coverage */
+/* Settings and status pills */
 .settings-card {
   max-width: 760px;
   padding: 22px;

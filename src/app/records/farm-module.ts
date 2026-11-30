@@ -1,6 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { DxDataGridComponent, DxiDataGridColumnComponent } from 'devextreme-angular/ui/data-grid';
 import { DxTemplateDirective } from 'devextreme-angular/core';
 import { errorMessage } from '../core/api.service';
@@ -9,12 +9,24 @@ import { Farm, farmCan, FarmService } from '../core/farm.service';
 import { Skeleton } from '../shared/skeleton';
 import { ProductionChart } from '../production/production-chart';
 import { ProductionSheet } from '../production/production-sheet';
+import { EmptyIllustration, EmptyState } from '../shared/empty-state';
+import { PageBadge } from '../shared/page-badge';
 
 type Lookup = 'crops' | 'livestock' | 'members' | 'items' | 'equipment' | 'locations' | 'suppliers';
 const NO_LOOKUPS = (): Record<Lookup, Option[]> => ({ crops: [], livestock: [], members: [], items: [], equipment: [], locations: [], suppliers: [] });
 interface FieldConfig { key: string; label: string; type?: 'text'|'number'|'date'|'select'|'textarea'; required?: boolean; options?: string[]; lookup?: Lookup; emptyLabel?: string; /** Allows negative numbers, for stock adjustments. */ allowNegative?: boolean; }
 interface ModuleConfig { title: string; description: string; singular: string; columns: { key:string; label:string }[]; fields: FieldConfig[]; create: 'records'|'activity'|'finance'|'none'; empty?: string; /** Saved records cannot be edited (stock movements are corrected with an adjustment). */ noEdit?: boolean; /** Owners and Managers may delete entries made by mistake. */ deletable?: boolean; /** Restricts viewing to the farm owner. */ ownerOnly?: boolean; ownerNote?: string; }
 interface Option { value: string; label: string; }
+
+/** Illustration and title for each module when it has no records yet. */
+const EMPTY: Record<string, [EmptyIllustration, string]> = {
+  fields: ['field', 'No fields yet'], activities: ['field', 'No crop activities yet'], harvests: ['crate', 'No harvests yet'],
+  incidents: ['field', 'No losses or incidents recorded'], health: ['cow', 'No health events yet'], breeding: ['cow', 'No breeding records yet'],
+  births: ['cow', 'No births recorded yet'], production: ['cow', 'No production recorded yet'], inventory: ['crate', 'No inventory items yet'],
+  movements: ['crate', 'No stock movements yet'], suppliers: ['crate', 'No suppliers or buyers yet'], locations: ['crate', 'No stock locations yet'],
+  tasks: ['tasks', 'No tasks yet'], equipment: ['tools', 'No equipment yet'], maintenance: ['tools', 'No maintenance recorded yet'],
+  finance: ['coins', 'No income or expenses yet'], audit: ['docs', 'No changes recorded yet'],
+};
 
 export const TASK_STATUSES = ['Open','In progress','Completed','Cancelled'];
 
@@ -38,9 +50,9 @@ const CONFIG: Record<string,ModuleConfig> = {
   audit:{ownerOnly:true,ownerNote:'The audit history is limited to the farm owner.',title:'Audit history',description:'See who created, changed, archived or shared farm records, and when.',singular:'event',create:'none',columns:[{key:'occurred_at',label:'Date and time'},{key:'actor_name',label:'User'},{key:'action',label:'Action'},{key:'record_type',label:'Record'},{key:'summary',label:'Change'}],fields:[]},
 };
 
-@Component({selector:'app-farm-module',imports:[FormsModule,DxTemplateDirective,DxDataGridComponent,DxiDataGridColumnComponent,Skeleton,ProductionSheet,ProductionChart],templateUrl:'./farm-module.html',styleUrls:['../shared/styles/farm-module.css','../shared/styles/farm-fluid.css','../shared/styles/farm-collab.css','../shared/styles/farm-preview.css','../shared/styles/farm-theme.css']})
+@Component({selector:'app-farm-module',imports:[FormsModule,DxTemplateDirective,DxDataGridComponent,DxiDataGridColumnComponent,Skeleton,ProductionSheet,ProductionChart,EmptyState,PageBadge],templateUrl:'./farm-module.html',styleUrls:['../shared/styles/farm-module.css','../shared/styles/farm-fluid.css','../shared/styles/farm-collab.css','../shared/styles/farm-preview.css','../shared/styles/farm-theme.css']})
 export class FarmModule implements OnInit {
-  private readonly service=inject(FarmService); private readonly route=inject(ActivatedRoute); private readonly auth=inject(AuthService);
+  private readonly service=inject(FarmService); private readonly route=inject(ActivatedRoute); private readonly router=inject(Router); private readonly auth=inject(AuthService);
   readonly module=signal('fields'); readonly farms=signal<Farm[]>([]); readonly farm=signal<Farm|null>(null);
   readonly records=signal<Record<string,unknown>[]>([]); readonly open=signal(false); readonly busy=signal(false); readonly error=signal('');
   /** Shows a skeleton on first load and when switching farms; saves refresh the grid in place. */
@@ -60,8 +72,11 @@ export class FarmModule implements OnInit {
   readonly canCreate=computed(()=>{const role=this.role();const kind=this.config.create;return kind==='none'?false:kind==='activity'?!!role:kind==='finance'?farmCan.seeFinance(this.farm()):farmCan.manageRecords(role);});
   readonly canEdit=computed(()=>this.config.create==='none'||this.config.noEdit?false:this.config.create==='finance'?farmCan.seeFinance(this.farm()):farmCan.manageRecords(this.role()));
   readonly canDelete=computed(()=>!!this.config.deletable&&farmCan.manageRecords(this.role()));
+  readonly empty=computed(()=>EMPTY[this.module()]??(['barn','Nothing recorded yet'] as [EmptyIllustration,string]));
   readonly missingLookup=computed(()=>this.config.fields.some(f=>f.lookup&&f.required&&!this.lookups()[f.lookup].length));
-  async ngOnInit(){this.module.set(this.route.snapshot.data['module']);this.reset();await this.loadFarms();}
+  async ngOnInit(){this.module.set(this.route.snapshot.data['module']);this.reset();await this.loadFarms();this.openFromLink();}
+  /** "?new=1" (the dashboard's New menu) opens the add form once the farm and its lookups are loaded. */
+  private openFromLink(){if(this.route.snapshot.queryParamMap.get('new')!=='1')return;void this.router.navigate([],{relativeTo:this.route,queryParams:{new:null},queryParamsHandling:'merge',replaceUrl:true});if(this.farm()&&this.canCreate()&&!this.missingLookup())this.showForm();}
   reset(){this.draft={};for(const field of this.config.fields){if(field.lookup)this.draft[field.key]=field.emptyLabel?'':(this.lookups()[field.lookup][0]?.value??'');else if(field.options?.length)this.draft[field.key]=field.options[0];else if(field.type==='number')this.draft[field.key]=0;else this.draft[field.key]='';}}
   options(field:FieldConfig):Option[]{return field.lookup?this.lookups()[field.lookup]:(field.options??[]).map(value=>({value,label:value}));}
   async loadFarms(){this.busy.set(true);try{const farms=await this.service.farms();this.farms.set(farms);const selected=this.service.pickFarm(farms);if(selected)await this.selectFarm(selected.id);}catch(e){this.error.set(errorMessage(e));}finally{this.busy.set(false);this.loading.set(false);}}

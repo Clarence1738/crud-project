@@ -48,7 +48,7 @@
             @if (!item.adminOnly || auth.isAdmin()) {
             @if (index === 0 || sections[index - 1].group !== item.group) {<p class="nav-label">{{ item.group.toUpperCase() }}</p>}
             <button type="button" class="nav-item" [title]="item.label" [class.active]="section() === index" [attr.aria-current]="section() === index ? 'page' : null" (click)="navigate(item.route)">
-              <span class="dx-icon dx-icon-{{ item.icon }}"></span><span>{{ item.label }}</span>
+              <span class="dx-icon dx-icon-{{ item.icon }}" [style.color]="accents[item.group].onDark"></span><span>{{ item.label }}</span>
             </button>
             }
           }
@@ -59,7 +59,7 @@
       <div class="workspace-frame">
         <header class="topbar">
           <button class="menu-toggle" aria-label="Open navigation" (click)="menuOpen.set(true)"><span class="dx-icon dx-icon-menu"></span></button>
-          <nav class="breadcrumb" aria-label="Breadcrumb"><span>{{ sections[section()].group }}</span><span class="dx-icon dx-icon-chevronright" aria-hidden="true"></span><strong aria-current="page">{{ sections[section()].label }}</strong></nav>
+          <nav class="breadcrumb" aria-label="Breadcrumb"><span class="crumb-group" [style.color]="accents[sections[section()].group].fg"><i class="crumb-dot" [style.background]="accents[sections[section()].group].fg" aria-hidden="true"></i>{{ sections[section()].group }}</span><span class="dx-icon dx-icon-chevronright" aria-hidden="true"></span><strong aria-current="page">{{ sections[section()].label }}</strong></nav>
           <div class="account-menu"><span class="avatar">{{ (auth.user() || 'U').charAt(0).toUpperCase() }}</span><span class="account">{{ auth.user() }}</span><button class="logout-button" (click)="logout()" [disabled]="busy()">Log out</button></div>
         </header>
         <main class="workspace-main">
