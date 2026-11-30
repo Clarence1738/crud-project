@@ -39,7 +39,7 @@ class RecordRevisionTest extends TestCase
         DB::table('documents')->where('id', $id)->update(['title' => 'Updated']);
         DB::table('documents')->where('id', $id)->delete();
         $this->getJson('/api/record-revisions')
-            ->assertJsonPath('documents', '3')->assertJsonPath('transports', '0');
+            ->assertJsonPath('documents', '3')->assertJsonMissingPath('transports');
         $this->actingAs($other)->getJson('/api/record-revisions')->assertJsonPath('documents', '0');
     }
 }

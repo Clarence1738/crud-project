@@ -2,10 +2,10 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { DxDataGridComponent, DxiDataGridColumnComponent } from 'devextreme-angular/ui/data-grid';
 import { DxTemplateDirective } from 'devextreme-angular/core';
-import { errorMessage } from './api.service';
-import { AuthService } from './auth.service';
-import { AdminUser, FarmService } from './farm.service';
-import { Skeleton } from './skeleton';
+import { errorMessage } from '../core/api.service';
+import { AuthService } from '../core/auth.service';
+import { AdminUser, FarmService } from '../core/farm.service';
+import { Skeleton } from '../shared/skeleton';
 
 /**
  * System Administrator screen: review accounts and suspend or reactivate them.
@@ -15,11 +15,11 @@ import { Skeleton } from './skeleton';
   selector: 'app-farm-admin',
   imports: [DatePipe, DxDataGridComponent, DxiDataGridColumnComponent, DxTemplateDirective, Skeleton],
   styleUrls: [
-    './farm-module.css',
-    './farm-fluid.css',
-    './farm-collab.css',
-    './farm-preview.css',
-    './farm-theme.css',
+    '../shared/styles/farm-module.css',
+    '../shared/styles/farm-fluid.css',
+    '../shared/styles/farm-collab.css',
+    '../shared/styles/farm-preview.css',
+    '../shared/styles/farm-theme.css',
   ],
   template: ` <section class="module-page">
     <header class="module-head">

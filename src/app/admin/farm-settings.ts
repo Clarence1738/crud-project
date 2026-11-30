@@ -1,8 +1,8 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { errorMessage } from './api.service';
-import { Farm, farmCan, FarmService, FarmSettings as Settings } from './farm.service';
-import { Skeleton } from './skeleton';
+import { errorMessage } from '../core/api.service';
+import { Farm, farmCan, FarmService, FarmSettings as Settings } from '../core/farm.service';
+import { Skeleton } from '../shared/skeleton';
 
 const DEFAULTS: Settings = {
   reminder_days: 7,
@@ -32,11 +32,11 @@ const MONTHS = [
   selector: 'app-farm-settings',
   imports: [FormsModule, Skeleton],
   styleUrls: [
-    './farm-module.css',
-    './farm-fluid.css',
-    './farm-collab.css',
-    './farm-preview.css',
-    './farm-theme.css',
+    '../shared/styles/farm-module.css',
+    '../shared/styles/farm-fluid.css',
+    '../shared/styles/farm-collab.css',
+    '../shared/styles/farm-preview.css',
+    '../shared/styles/farm-theme.css',
   ],
   template: ` <section class="module-page">
     <header class="module-head">

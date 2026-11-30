@@ -26,13 +26,13 @@ jobs:
       postgres:
         image: postgres:18
         env:
-          POSTGRES_DB: shipment_tests
-          POSTGRES_USER: shipment_tests
+          POSTGRES_DB: farm_tests
+          POSTGRES_USER: farm_tests
           POSTGRES_PASSWORD: ci-only-password
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U shipment_tests -d shipment_tests"
+          --health-cmd "pg_isready -U farm_tests -d farm_tests"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -40,8 +40,8 @@ jobs:
       DB_CONNECTION: pgsql
       DB_HOST: 127.0.0.1
       DB_PORT: 5432
-      DB_DATABASE: shipment_tests
-      DB_USERNAME: shipment_tests
+      DB_DATABASE: farm_tests
+      DB_USERNAME: farm_tests
       DB_PASSWORD: ci-only-password
     defaults:
       run:

@@ -2,7 +2,6 @@ param(
     [string]$PostgresBin = 'C:\Program Files\PostgreSQL\18\bin',
     [string]$Php = 'C:\xampp\php\php.exe',
     [int]$Port = 55439,
-    [int]$BenchmarkRows = 0,
     [switch]$VerifyRestore
 )
 $ErrorActionPreference = 'Stop'
@@ -42,10 +41,6 @@ try {
         & $Php -d extension=pdo_pgsql vendor/bin/phpunit
         $exitStatus = $LASTEXITCODE
         if ($exitStatus -ne 0) { throw 'PostgreSQL tests failed.' }
-        if ($BenchmarkRows -gt 0) {
-            & $Php -d extension=pdo_pgsql artisan shipments:benchmark --env=testing --rows=$BenchmarkRows
-            if ($LASTEXITCODE -ne 0) { throw 'Shipment benchmark failed.' }
-        }
     } finally { Pop-Location }
     if ($VerifyRestore) {
         $previousPgPassword = $env:PGPASSWORD

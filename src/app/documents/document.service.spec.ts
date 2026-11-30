@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ApiService } from '../api.service';
+import { ApiService } from '../core/api.service';
 import { DocumentService } from './document.service';
 
 describe('Document uploads', () => {

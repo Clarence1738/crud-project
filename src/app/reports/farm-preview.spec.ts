@@ -1,7 +1,7 @@
-import { addDays, buildReminders, nairobiToday } from './farm-reminders';
+import { addDays, buildReminders, nairobiToday } from '../workspace/farm-reminders';
 import { ReportData, runReport, toCsv } from './farm-reports';
-import { COVERAGE } from './farm-coverage';
-import { CropSeason, farmCan, LivestockRecord } from './farm.service';
+import { COVERAGE } from '../admin/farm-coverage';
+import { CropSeason, farmCan, LivestockRecord } from '../core/farm.service';
 
 const today = '2026-11-26';
 

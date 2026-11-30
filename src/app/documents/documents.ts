@@ -1,22 +1,21 @@
-import { Component, OnInit, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, OnInit, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DxTemplateDirective } from 'devextreme-angular/core';
 import { DxButtonComponent } from 'devextreme-angular/ui/button';
 import { DxPopupComponent } from 'devextreme-angular/ui/popup';
 
 import { DocumentRecord, DocumentService } from './document.service';
-import { errorMessage } from '../api.service';
-import { Skeleton } from '../skeleton';
-import { RecordRevisionsService } from '../record-revisions.service';
+import { errorMessage } from '../core/api.service';
+import { Skeleton } from '../shared/skeleton';
+import { RecordRevisionsService } from '../core/record-revisions.service';
 
 @Component({
   selector: 'app-documents',
   imports: [Skeleton, FormsModule, DxTemplateDirective, DxButtonComponent, DxPopupComponent],
   templateUrl: './documents.html',
-  styleUrls: ['./documents.css', '../farm-theme.css'],
+  styleUrls: ['./documents.css', '../shared/styles/farm-theme.css'],
 })
 export class Documents implements OnInit {
-  readonly transportId = input<string>();
   private readonly service = inject(DocumentService);
   readonly records = signal<DocumentRecord[]>([]);
   readonly busy = signal(false);
@@ -52,7 +51,7 @@ export class Documents implements OnInit {
       this.message.set('');
     }
     try {
-      const response = await this.service.list(page, this.transportId());
+      const response = await this.service.list(page);
       if (request !== this.listRequest) return;
       if (page > response.last_page && response.last_page > 0) {
         await this.load(response.last_page, background);
@@ -99,7 +98,6 @@ export class Documents implements OnInit {
         this.title.trim(),
         this.file,
         this.editing()?.id ?? null,
-        this.transportId(),
       );
       this.cancel(input);
       await this.load(1);

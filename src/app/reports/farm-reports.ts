@@ -4,10 +4,10 @@ import { FormsModule } from '@angular/forms';
 import { DxDataGridComponent, DxiDataGridColumnComponent } from 'devextreme-angular/ui/data-grid';
 import { DxChartComponent } from 'devextreme-angular/ui/chart';
 import { DxPieChartComponent } from 'devextreme-angular/ui/pie-chart';
-import { errorMessage } from './api.service';
-import { CropSeason, Farm, farmCan, FarmService, LivestockRecord } from './farm.service';
-import { addDays, nairobiToday } from './farm-reminders';
-import { Skeleton } from './skeleton';
+import { errorMessage } from '../core/api.service';
+import { CropSeason, Farm, farmCan, FarmService, LivestockRecord } from '../core/farm.service';
+import { addDays, nairobiToday } from '../workspace/farm-reminders';
+import { Skeleton } from '../shared/skeleton';
 
 type Row = Record<string, unknown>;
 export interface ReportColumn {
@@ -496,11 +496,11 @@ export function toCsv(result: ReportResult): string {
   ],
   templateUrl: './farm-reports.html',
   styleUrls: [
-    './farm-module.css',
-    './farm-fluid.css',
-    './farm-collab.css',
-    './farm-preview.css',
-    './farm-theme.css',
+    '../shared/styles/farm-module.css',
+    '../shared/styles/farm-fluid.css',
+    '../shared/styles/farm-collab.css',
+    '../shared/styles/farm-preview.css',
+    '../shared/styles/farm-theme.css',
   ],
 })
 export class FarmReports implements OnInit {

@@ -3,9 +3,9 @@ import { FormsModule } from '@angular/forms';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
-import { AuthService } from './auth.service';
-import { FarmService } from './farm.service';
-import { errorMessage } from './api.service';
+import { AuthService } from './core/auth.service';
+import { FarmService } from './core/farm.service';
+import { errorMessage } from './core/api.service';
 
 @Component({
   selector: 'app-root',

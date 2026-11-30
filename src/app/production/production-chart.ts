@@ -2,8 +2,8 @@ import { Component, computed, effect, inject, input, signal, untracked } from '@
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { DxChartComponent } from 'devextreme-angular/ui/chart';
-import { errorMessage } from './api.service';
-import { FarmService, ProductionCompare, ProductionSession, ProductionTrend } from './farm.service';
+import { errorMessage } from '../core/api.service';
+import { FarmService, ProductionCompare, ProductionSession, ProductionTrend } from '../core/farm.service';
 
 /** Fixed session order and colours (validated categorical slots 1–4), so a session keeps its colour. */
 export const SESSION_COLORS: Record<ProductionSession, string> = {
@@ -36,7 +36,7 @@ type TooltipInfo = { argumentText?: string; points?: { seriesName?: string; valu
 @Component({
   selector: 'app-production-chart',
   imports: [DecimalPipe, RouterLink, DxChartComponent],
-  styleUrls: ['./production.css', './farm-theme.css'],
+  styleUrls: ['./production.css', '../shared/styles/farm-theme.css'],
   template: `@if (loading() || error() || trends().length) {
   <section class="production-panel" aria-labelledby="production-title">
     <div class="panel-heading">

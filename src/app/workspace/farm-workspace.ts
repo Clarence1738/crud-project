@@ -5,14 +5,14 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { DxDataGridComponent, DxiDataGridColumnComponent } from 'devextreme-angular/ui/data-grid';
 import { DxPieChartComponent } from 'devextreme-angular/ui/pie-chart';
 import { DxTemplateDirective } from 'devextreme-angular/core';
-import { FarmMembers } from './farm-members';
-import { errorMessage } from './api.service';
-import { CropSeason, Farm, farmCan, FarmField, FarmOverview, FarmService, LivestockRecord } from './farm.service';
+import { FarmMembers } from '../members/farm-members';
+import { errorMessage } from '../core/api.service';
+import { CropSeason, Farm, farmCan, FarmField, FarmOverview, FarmService, LivestockRecord } from '../core/farm.service';
 import { buildReminders, nairobiToday, Reminders } from './farm-reminders';
-import { Skeleton } from './skeleton';
-import { ProductionChart } from './production-chart';
+import { Skeleton } from '../shared/skeleton';
+import { ProductionChart } from '../production/production-chart';
 
-@Component({ selector: 'app-farm-workspace', imports: [DecimalPipe, FormsModule, DxDataGridComponent, DxiDataGridColumnComponent, DxPieChartComponent, DxTemplateDirective, FarmMembers, Skeleton, ProductionChart], templateUrl: './farm-workspace.html', styleUrls: ['./farm-workspace.css', './farm-land.css', './farm-fluid.css', './farm-collab.css', './farm-preview.css', './farm-theme.css'] })
+@Component({ selector: 'app-farm-workspace', imports: [DecimalPipe, FormsModule, DxDataGridComponent, DxiDataGridColumnComponent, DxPieChartComponent, DxTemplateDirective, FarmMembers, Skeleton, ProductionChart], templateUrl: './farm-workspace.html', styleUrls: ['./farm-workspace.css', './farm-land.css', '../shared/styles/farm-fluid.css', '../shared/styles/farm-collab.css', '../shared/styles/farm-preview.css', '../shared/styles/farm-theme.css'] })
 export class FarmWorkspace implements OnInit {
   private readonly service = inject(FarmService);
   private readonly router = inject(Router);
